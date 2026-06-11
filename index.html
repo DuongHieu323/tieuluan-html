@@ -3,99 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hộp thư đến - Gmail giả lập</title>
+    <title>Hộp thư đến - Gmail</title>
     <style>
+        :root {
+            --google-blue: #1a73e8;
+            --google-red: #b3261e;
+            --bg-color: #f6f8fc;
+            --text-main: #1f1f1f;
+            --text-sub: #5e5e5e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f6f8fc;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
             margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            padding: 0;
             height: 100vh;
-        }
-        /* TOÀN BỘ GIAO DIỆN GMAIL */
-        .gmail-app {
-            width: 1050px;
-            height: 680px;
-            background-color: white;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-            display: flex;
-            overflow: hidden;
-        }
-        .sidebar {
-            width: 240px;
-            background-color: #f6f8fc;
-            padding-top: 20px;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* THANH ĐỊA CHỈ TRÌNH DUYỆT TRÊN CÙNG - FULL CHIỀU RỘNG */
+        .browser-header {
+            background-color: #f1f3f4;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #e0e2e6;
+            width: 100%;
+        }
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot.red { background-color: #ef4444; }
+        .dot.yellow { background-color: #f59e0b; }
+        .dot.green { background-color: #10b981; }
+
+        .browser-address-bar {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .lock-icon { color: #16a34a; font-weight: bold; }
+
+        /* GIAO DIỆN GMAIL FULL MÀN HÌNH */
+        .gmail-app {
+            flex: 1;
+            display: flex;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            padding: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-shrink: 0;
         }
         .logo-gmail {
             font-size: 22px;
-            font-weight: bold;
+            font-weight: 500;
             padding: 0 24px;
-            margin-bottom: 25px;
-            color: #ea4335;
+            margin-bottom: 15px;
+            color: #3c4043;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
         .btn-compose {
             background-color: #c2e7ff;
-            color: #001d35;
+            color: #041e49;
             border: none;
             padding: 16px 24px;
             border-radius: 16px;
-            font-weight: bold;
-            margin: 0 15px 20px 15px;
+            font-weight: 600;
+            margin: 0 15px 15px 15px;
             cursor: pointer;
             font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: box-shadow 0.2s;
+            width: fit-content;
         }
+        .btn-compose:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        
         .nav-item {
-            padding: 12px 24px;
+            padding: 10px 24px;
             cursor: pointer;
             color: #444746;
             font-size: 14px;
-            border-radius: 0 20px 20px 0;
-            margin-right: 10px;
+            border-radius: 0 24px 24px 0;
+            margin-right: 12px;
+            display: flex;
+            justify-content: space-between;
         }
         .nav-item.active {
             background-color: #d3e3fd;
             color: #041e49;
             font-weight: bold;
         }
+
+        /* Vùng nội dung chính - tự co giãn theo màn hình */
         .main-content {
             flex: 1;
             display: flex;
             flex-direction: column;
+            background-color: #fff;
+            margin: 12px 12px 12px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e0e2e6;
         }
+
         .top-bar {
-            height: 64px;
-            border-bottom: 1px solid #e1e4e8;
+            height: 56px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 24px;
-            background-color: #fff;
+            padding: 0 20px;
+            border-bottom: 1px solid #f1f3f4;
+            flex-shrink: 0;
         }
         .search-box {
             background-color: #eaf1fb;
             border: none;
-            padding: 12px 20px;
+            padding: 10px 20px;
             border-radius: 24px;
-            width: 400px;
+            width: 450px;
             font-size: 14px;
             outline: none;
         }
+        
+        /* Không gian làm việc của Gmail */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Danh sách thư phụ bên cạnh */
+        .email-list-panel {
+            width: 320px;
+            border-right: 1px solid #f1f3f4;
+            overflow-y: auto;
+            background-color: #fff;
+            flex-shrink: 0;
+        }
+        .email-item-mock {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 13px;
+            color: #5f6368;
+            cursor: pointer;
+        }
+        .email-item-mock.active {
+            background-color: #ecf3fe;
+        }
+        .email-item-mock .title-mock {
+            font-weight: bold;
+            color: #202124;
+            margin-bottom: 4px;
+        }
+
+        /* Nội dung chi tiết Email */
         .email-view {
             flex: 1;
-            padding: 30px;
+            padding: 24px 30px;
             overflow-y: auto;
+            background-color: #fff;
         }
         .email-title {
-            font-size: 22px;
-            color: #1f1f1f;
+            font-size: 20px;
+            color: var(--text-main);
             margin: 0 0 20px 0;
             font-weight: 400;
         }
@@ -107,8 +208,8 @@
         .avatar {
             width: 40px;
             height: 40px;
-            background-color: #ea4335;
-            color: white;
+            background-color: #c2e7ff;
+            color: #041e49;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -116,45 +217,60 @@
             font-weight: bold;
             margin-right: 12px;
         }
-        .sender-name {
-            font-weight: bold;
-            font-size: 14px;
-            color: #1f1f1f;
-        }
-        .sender-mail {
-            font-size: 12px;
-            color: #5e5e5e;
-            margin-left: 8px;
+        .sender-name { font-weight: bold; font-size: 14px; color: #1f1f1f; }
+        .sender-mail { font-size: 12px; color: var(--text-sub); margin-left: 6px; }
+        
+        /* Khung nội dung thư lừa đảo */
+        .email-card {
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 650px;
         }
         .email-body {
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.5;
             color: #3c4043;
-            max-width: 600px;
         }
-        .warning-text {
-            color: #d93025;
+        .warning-box {
             background-color: #fce8e6;
-            padding: 12px;
-            border-left: 4px solid #d93025;
+            border-left: 4px solid var(--google-red);
+            padding: 16px;
             border-radius: 4px;
+            color: #c5221f;
+            margin: 16px 0;
             font-weight: 500;
         }
+        .info-table {
+            width: 100%;
+            font-size: 13px;
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #e8eaed;
+        }
+        .info-table td { padding: 6px 8px; }
+        
         .btn-verify {
-            display: inline-block;
-            background-color: #1a73e8;
+            display: block;
+            background-color: var(--google-blue);
             color: white;
             text-decoration: none;
-            padding: 12px 30px;
+            padding: 12px 24px;
             border-radius: 4px;
-            font-weight: bold;
-            margin: 20px 0;
+            font-weight: 500;
+            text-align: center;
+            margin: 25px auto;
             cursor: pointer;
+            border: none;
+            font-size: 14px;
+            width: 80%;
         }
         .btn-verify:hover { background-color: #1557b0; }
 
         /* -------------------------------------------------- */
-        /* CỬA SỔ ĐĂNG NHẬP GOOGLE GIẢ MẠO (POPUP 1) */
+        /* CỬA SỔ ĐĂNG NHẬP GOOGLE GIẢ MẠO (2 BƯỚC) */
         .login-popup {
             display: none;
             position: fixed;
@@ -167,62 +283,80 @@
         .login-box {
             background: white;
             width: 450px;
+            min-height: 500px;
             padding: 40px;
             border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
             text-align: center;
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #dadce0;
         }
-        .google-logo-brand {
+        .google-logo {
             font-size: 24px;
-            font-weight: bold;
+            font-weight: 500;
             margin-bottom: 16px;
+            letter-spacing: -0.5px;
         }
-        .google-logo-brand span:nth-child(1) { color: #4285F4; }
-        .google-logo-brand span:nth-child(2) { color: #EA4335; }
-        .google-logo-brand span:nth-child(3) { color: #FBBC05; }
-        .google-logo-brand span:nth-child(4) { color: #4285F4; }
-        .google-logo-brand span:nth-child(5) { color: #34A853; }
-        .google-logo-brand span:nth-child(6) { color: #EA4335; }
+        .google-logo span:nth-child(1) { color: #4285F4; }
+        .google-logo span:nth-child(2) { color: #EA4335; }
+        .google-logo span:nth-child(3) { color: #FBBC05; }
+        .google-logo span:nth-child(4) { color: #4285F4; }
+        .google-logo span:nth-child(5) { color: #34A853; }
+        .google-logo span:nth-child(6) { color: #EA4335; }
         
         .login-box h2 { font-size: 24px; font-weight: 400; margin: 0 0 8px 0; color: #202124; }
-        .login-box p { color: #202124; font-size: 16px; margin-bottom: 30px; }
+        .login-box p { color: #202124; font-size: 16px; margin-top: 0; margin-bottom: 30px; }
         
-        .input-group {
-            margin-bottom: 20px;
-            text-align: left;
+        .input-box {
+            position: relative;
+            margin-bottom: 24px;
         }
-        .input-group input {
+        .input-box input {
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             border: 1px solid #dadce0;
             border-radius: 4px;
             font-size: 16px;
             box-sizing: border-box;
             outline: none;
+            transition: border-color 0.2s;
         }
-        .input-group input:focus { border-color: #1a73e8; }
+        .input-box input:focus { border-color: var(--google-blue); }
         
-        .btn-next {
-            background-color: #1a73e8;
+        .btn-action {
+            background-color: var(--google-blue);
             color: white;
             border: none;
             padding: 12px 24px;
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 500;
             border-radius: 4px;
             cursor: pointer;
             float: right;
         }
-        .btn-next:hover { background-color: #1557b0; }
+        .btn-action:hover { background-color: #1557b0; }
+        
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border: 1px solid #dadce0;
+            border-radius: 16px;
+            font-size: 14px;
+            color: #3c4043;
+            margin-bottom: 20px;
+        }
 
         /* -------------------------------------------------- */
-        /* BẢNG CẢNH BÁO ĐỎ KHI SẬP BẪY (POPUP 2) */
+        /* BẢNG CẢNH BÁO ĐỎ KHI SẬP BẪY */
         .alert-overlay {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.95);
+            background-color: rgba(15, 23, 42, 0.98);
             justify-content: center;
             align-items: center;
             z-index: 200;
@@ -230,96 +364,180 @@
         .alert-card {
             background: #ffffff;
             padding: 40px;
-            border-radius: 12px;
-            max-width: 550px;
+            border-radius: 16px;
+            max-width: 650px;
             width: 90%;
-            border-top: 8px solid #d93025;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-            text-align: center;
+            border-top: 10px solid var(--google-red);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
         }
-        .icon-danger { font-size: 64px; color: #d93025; margin-bottom: 15px; }
-        .alert-card h3 { color: #d93025; font-size: 26px; margin: 0 0 15px 0; font-weight: bold; }
-        .alert-desc { color: #333; font-size: 15px; line-height: 1.6; text-align: left; }
+        .icon-danger { font-size: 50px; color: var(--google-red); text-align: center; margin-bottom: 10px;}
+        .alert-card h3 { color: var(--google-red); font-size: 24px; margin: 0 0 20px 0; text-align: center; font-weight: 700; }
+        .alert-desc { color: #334155; font-size: 15px; line-height: 1.6; }
         
         .stolen-box {
-            background-color: #fce8e6;
-            border: 1px dashed #d93025;
-            padding: 15px;
-            border-radius: 6px;
+            background-color: #fef2f2;
+            border: 1px dashed #ef4444;
+            padding: 15px 20px;
+            border-radius: 8px;
             margin: 20px 0;
-            font-family: monospace;
+            font-family: 'Courier New', Courier, monospace;
             font-size: 15px;
-            color: #a51d24;
-            text-align: left;
+            color: #991b1b;
         }
+        .detect-points {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #166534;
+        }
+        .detect-points ul { margin: 5px 0 0 0; padding-left: 20px; font-size: 14px;}
+        .detect-points li { margin-bottom: 6px; }
+
         .btn-finish {
-            background-color: #3c4043; color: white; border: none;
-            padding: 12px 30px; border-radius: 4px; cursor: pointer; font-weight: bold;
-            font-size: 15px; margin-top: 10px;
+            background-color: #1e293b; color: white; border: none;
+            padding: 12px 32px; border-radius: 6px; cursor: pointer; font-weight: 600;
+            font-size: 15px; display: block; margin: 25px auto 0 auto;
         }
+        .btn-finish:hover { background-color: #0f172a; }
     </style>
 </head>
 <body>
+
+    <div class="browser-header">
+        <div class="browser-dots">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+        </div>
+        <div class="browser-address-bar" id="browserUrl">
+            <span class="lock-icon">🔒</span> https://mail.google.com/mail/u/0/#inbox
+        </div>
+    </div>
 
     <div class="gmail-app">
         <div class="sidebar">
             <div class="logo-gmail">✉️ Gmail</div>
             <button class="btn-compose">＋ Viết thư</button>
-            <div class="nav-item active">📥 Hộp thư đến (1)</div>
-            <div class="nav-item">⭐ Có gắn dấu sao</div>
-            <div class="nav-item">📤 Đã gửi</div>
-            <div class="nav-item">🗑️ Thùng rác</div>
+            <div class="nav-item active">
+                <span>📥 Hộp thư đến</span><strong>1</strong>
+            </div>
+            <div class="nav-item"><span>⭐ Có gắn dấu sao</span></div>
+            <div class="nav-item"><span>📤 Đã gửi</span></div>
+            <div class="nav-item"><span>🗑️ Thùng rác</span></div>
         </div>
+
         <div class="main-content">
             <div class="top-bar">
                 <input type="text" class="search-box" placeholder="Tìm kiếm trong thư">
-                <div style="font-size: 14px; color: #5e5e5e;">hocsinh_thpt@gmail.com</div>
+                <div style="font-size: 14px; color: var(--text-sub); font-weight: 500;">hocsinh_thpt@gmail.com</div>
             </div>
-            <div class="email-view">
-                <h1 class="email-title">[Cảnh báo hệ thống] Phát hiện truy cập bất thường - Xác minh ngay</h1>
-                <div class="sender-row">
-                    <div class="avatar">G</div>
-                    <div>
-                        <span class="sender-name">Trung tâm Bảo mật Google</span>
-                        <span class="sender-mail">&lt;security-alerts@accounts-support-google.com&gt;</span>
+            
+            <div class="workspace">
+                <div class="email-list-panel">
+                    <div class="email-item-mock active">
+                        <div class="title-mock">Trung tâm Bảo mật...</div>
+                        <div style="font-weight: bold; color: #202124;">[Cảnh báo] Truy cập bất...</div>
+                        <div>Ai đó vừa nhập đúng mật...</div>
+                    </div>
+                    <div class="email-item-mock">
+                        <div class="title-mock">Thầy Chủ Nhiệm</div>
+                        <div>Tài liệu ôn thi Học kỳ 2</div>
+                        <div>Các em tải file đính kèm...</div>
+                    </div>
+                    <div class="email-item-mock">
+                        <div class="title-mock">Facebook</div>
+                        <div>Nguyễn Văn A đã nhắc...</div>
+                        <div>Xem bài viết mới của A...</div>
                     </div>
                 </div>
-                <div class="email-body">
-                    <p>Xin chào bạn,</p>
-                    <p class="warning-text">⚠️ Ai đó vừa nhập đúng mật khẩu để đăng nhập vào tài khoản của bạn từ một thiết bị lạ tại Nga.</p>
-                    <p>Nếu đây không phải là bạn, vui lòng bấm vào nút dưới đây để xác minh lại danh tính và tiến hành kích hoạt tính năng khóa bảo vệ khẩn cấp.</p>
-                    
-                    <div style="text-align: center;">
-                        <button class="btn-verify" onclick="openLoginPopup()">XÁC MINH TÀI KHOẢN NGAY KÌA</button>
+
+                <div class="email-view">
+                    <h1 class="email-title">[Cảnh báo hệ thống] Phát hiện truy cập bất thường - Xác minh ngay</h1>
+                    <div class="sender-row">
+                        <div class="avatar">G</div>
+                        <div>
+                            <span class="sender-name">Trung tâm Bảo mật Google</span>
+                            <span class="sender-mail">&lt;security-alerts@accounts-support-google.com&gt;</span>
+                        </div>
                     </div>
                     
-                    <p>Trân trọng,<br>Đội ngũ tài khoản Google</p>
+                    <div class="email-card">
+                        <div class="email-body">
+                            <p>Xin chào bạn,</p>
+                            <div class="warning-box">
+                                ⚠️ Hệ thống phát hiện mật khẩu tài khoản của bạn vừa được nhập chính xác từ một thiết bị lạ tại vùng Moscow, Nga.
+                            </div>
+                            <p>Nếu không phải bạn thực hiện hành vi đăng nhập này, vui lòng nhấn vào nút bên dưới để xác minh lại danh tính và kích hoạt lớp khóa bảo vệ khẩn cấp.</p>
+                            
+                            <table class="info-table">
+                                <tr><td><strong>Thiết bị:</strong></td><td>Samsung Galaxy A73 (Chrome)</td></tr>
+                                <tr><td><strong>Vị trí:</strong></td><td>Moscow, RU (IP: 46.12.34.56)</td></tr>
+                                <tr><td><strong>Thời gian:</strong></td><td>Vừa xong</td></tr>
+                            </table>
+                            
+                            <button class="btn-verify" onclick="openLoginStep1()">XÁC MINH TÀI KHOẢN NGAY</button>
+                            
+                            <p style="font-size: 12px; color: var(--text-sub); text-align: center; margin-top: 20px;">
+                                * Google không bao giờ yêu cầu cung cấp mật khẩu qua email. Kiểm tra kỹ liên kết trước khi thực hiện hành động.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="login-popup" id="loginPopup">
+    <div class="login-popup" id="loginStep1">
         <div class="login-box">
-            <div class="google-logo-brand">
-                <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
-            </div>
-            <h2>Đăng nhập</h2>
-            <p>Sử dụng Tài khoản Google của bạn</p>
-            
-            <form id="fakeLoginForm" onsubmit="handleFakeSubmit(event)">
-                <div class="input-group">
-                    <input type="text" id="fakeEmail" placeholder="Email hoặc số điện thoại" required autocomplete="off">
+            <div>
+                <div class="google-logo">
+                    <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
                 </div>
-                <div class="input-group">
-                    <input type="password" id="fakePassword" placeholder="Nhập mật khẩu của bạn" required autocomplete="off">
+                <h2>Đăng nhập</h2>
+                <p>Sử dụng Tài khoản Google của bạn</p>
+                
+                <form onsubmit="goToStep2(event)">
+                    <div class="input-box">
+                        <input type="text" id="fakeEmail" placeholder="Email hoặc số điện thoại" required autocomplete="off">
+                    </div>
+                    <div style="text-align: left; margin-bottom: 20px;">
+                        <span style="color: var(--google-blue); font-size: 14px; cursor: pointer; font-weight: 500;">Bạn quên email?</span>
+                    </div>
+                    <div style="overflow: hidden; width: 100%;">
+                        <button type="submit" class="btn-action">Tiếp theo</button>
+                    </div>
+                </form>
+            </div>
+            <div style="font-size: 12px; color: var(--text-sub); text-align: left;">Tiếng Việt</div>
+        </div>
+    </div>
+
+    <div class="login-popup" id="loginStep2">
+        <div class="login-box">
+            <div>
+                <div class="google-logo">
+                    <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+                </div>
+                <h2>Chào mừng</h2>
+                <div class="user-pill">
+                    <span style="margin-right: 5px;">👤</span> <span id="userPillEmail"></span>
                 </div>
                 
-                <div style="margin-top: 30px; overflow: hidden;">
-                    <span style="color: #1a73e8; font-size: 14px; float: left; cursor: pointer; margin-top: 10px; font-weight: 500;">Bạn quên email?</span>
-                    <button type="submit" class="btn-next">Tiếp theo</button>
-                </div>
-            </form>
+                <form onsubmit="handleFinalSubmit(event)">
+                    <div class="input-box">
+                        <input type="password" id="fakePassword" placeholder="Nhập mật khẩu của bạn" required autocomplete="off">
+                    </div>
+                    <div style="text-align: left; margin-bottom: 20px;">
+                        <span style="color: var(--google-blue); font-size: 14px; cursor: pointer; font-weight: 500;">Bạn quên mật khẩu?</span>
+                    </div>
+                    <div style="overflow: hidden; width: 100%;">
+                        <button type="submit" class="btn-action">Đăng nhập</button>
+                    </div>
+                </form>
+            </div>
+            <div style="font-size: 12px; color: var(--text-sub); text-align: left;">Tiếng Việt</div>
         </div>
     </div>
 
@@ -327,49 +545,68 @@
         <div class="alert-card">
             <div class="icon-danger">🚨</div>
             <h3>CẢNH BÁO: EM ĐÃ BỊ LỪA MẤT TÀI KHOẢN!</h3>
+            
             <div class="alert-desc">
-                <p><strong>Phân tích từ Thầy/Cô:</strong> Đây chính là một kịch bản lừa đảo chiếm đoạt tài khoản trực tuyến (Phishing) cực kỳ phổ biến.</p>
-                <p>Kẻ xấu đã tạo ra một email có nội dung giật gân, dọa dẫm để ép các em bấm vào đường link. Sau đó, chúng dẫn các em đến một trang đăng nhập có giao diện giống Google đến 99% để lừa em tự tay điền thông tin cá nhân vào.</p>
+                <p><strong>Phân tích từ Giáo viên:</strong> Đây chính là một kịch bản lừa đảo chiếm đoạt tài khoản trực tuyến <strong>(Phishing)</strong> vô cùng tinh vi trong thực tế.</p>
+                <p>Kẻ xấu đã đánh trúng đòn tâm lý lo sợ (sợ mất tài khoản) để ép em phải hành động vội vã mà quên mất việc kiểm tra cẩn thận.</p>
             </div>
             
             <div class="stolen-box">
-                <strong>Hệ thống lừa đảo đã ghi nhận:</strong><br>
-                • 🔑 Tài khoản Gmail bị lộ: <span id="displayEmail" style="color: black; font-weight: bold;"></span><br>
-                • 🔒 Mật khẩu bị đánh cắp: <span id="displayPassword" style="color: black; font-weight: bold;"></span>
+                <strong>Hệ thống lừa đảo (Hacker) đã ghi nhận thành công:</strong><br>
+                • 👤 Tài khoản Email: <span id="displayEmail" style="color: #000; font-weight: bold;"></span><br>
+                • 🔑 Mật khẩu đánh cắp: <span id="displayPassword" style="color: #000; font-weight: bold;"></span>
             </div>
             
-            <p style="font-size: 13px; color: #666; text-align: left;">* Bài học rút ra: Tuyệt đối không đăng nhập tài khoản từ các đường link lạ nhận được qua Email, Zalo hay Facebook. Luôn kiểm tra kỹ địa chỉ trang web trên thanh trình duyệt!</p>
+            <div class="detect-points">
+                <strong>🔍 3 Dấu hiệu "vạch trần" kẻ lừa đảo ở bài tập này:</strong>
+                <ul>
+                    <li><strong>Địa chỉ người gửi:</strong> Đuôi <code>@accounts-support-google.com</code> hoàn toàn là giả mạo. Email bảo mật chuẩn của Google luôn kết thúc bằng <code>@google.com</code>.</li>
+                    <li><strong>Thanh địa chỉ (URL):</strong> Khi bấm nút Xác minh, thanh địa chỉ trình duyệt trên cùng đã bị đổi thành một trang lạ (không phải <code>accounts.google.com</code> chính thức).</li>
+                    <li><strong>Lời kêu gọi hành động:</strong> Luôn mang tính chất đe dọa, thúc giục khẩn cấp để làm nạn nhân hoảng loạn.</li>
+                </ul>
+            </div>
+            
             <button class="btn-finish" onclick="resetAll()">Quay lại bài học</button>
         </div>
     </div>
 
     <script>
-        // Mở popup đăng nhập giả
-        function openLoginPopup() {
-            document.getElementById('loginPopup').style.display = 'flex';
+        // Mở bước 1: Thay đổi URL giả lập và hiển thị form Email
+        function openLoginStep1() {
+            document.getElementById('browserUrl').innerHTML = '<span class="lock-icon" style="color:#e11d48;">⚠️</span> https://accounts-security-login.com/googleservice/login';
+            document.getElementById('loginStep1').style.display = 'flex';
         }
 
-        // Xử lý khi học sinh điền xong và ấn "Tiếp theo"
-        function handleFakeSubmit(event) {
-            event.preventDefault(); // Không tải lại trang
+        // Chuyển sang bước 2: Lưu email lại và chuyển sang form Mật khẩu
+        function goToStep2(event) {
+            event.preventDefault();
+            const emailValue = document.getElementById('fakeEmail').value;
+            document.getElementById('userPillEmail').innerText = emailValue;
             
-            // Lấy thông tin học sinh điền bừa vào
+            document.getElementById('loginStep1').style.display = 'none';
+            document.getElementById('loginStep2').style.display = 'flex';
+        }
+
+        // Bước cuối: Nhận mật khẩu, ẩn form đăng nhập, kích hoạt bảng cảnh báo đỏ
+        function handleFinalSubmit(event) {
+            event.preventDefault();
+            
             const emailValue = document.getElementById('fakeEmail').value;
             const passwordValue = document.getElementById('fakePassword').value;
             
-            // Đưa thông tin đó vào bảng cảnh báo đỏ
             document.getElementById('displayEmail').innerText = emailValue;
             document.getElementById('displayPassword').innerText = passwordValue;
             
-            // Ẩn bảng đăng nhập, hiện bảng cảnh báo đỏ nguy hiểm
-            document.getElementById('loginPopup').style.display = 'none';
+            document.getElementById('loginStep2').style.display = 'none';
             document.getElementById('alertOverlay').style.display = 'flex';
         }
 
-        // Reset để dùng lại cho học sinh khác thử
+        // Khôi phục lại trạng thái ban đầu để học sinh tiếp theo thử nghiệm
         function resetAll() {
             document.getElementById('alertOverlay').style.display = 'none';
-            document.getElementById('fakeLoginForm').reset();
+            document.getElementById('fakeEmail').value = '';
+            document.getElementById('fakePassword').value = '';
+            document.getElementById('browserUrl').innerHTML = '<span class="lock-icon">🔒</span> https://mail.google.com/mail/u/0/#inbox';
         }
     </script>
 
